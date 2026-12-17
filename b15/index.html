@@ -19,7 +19,15 @@ a{color:inherit}
 .p .bar b{position:absolute;left:0;top:16px;height:4px;width:0;border-radius:2px;background:var(--fg)}
 .p .bar u{position:absolute;top:12px;width:12px;height:12px;margin-left:-6px;left:0;border-radius:50%;background:var(--fg);opacity:0}
 .p.on .bar u{opacity:1}
-.p.wait .pl,.p.wait .vo{color:var(--dim)}</style>
+.p.wait .pl,.p.wait .vo{color:var(--dim)}
+.p{position:relative}
+.mn{position:absolute;right:6px;top:58px;z-index:9;min-width:150px;padding:6px 0;border-radius:12px;background:var(--bg);color:var(--fg);box-shadow:0 4px 18px rgba(0,0,0,.35);font:15px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;display:none}
+.mn.op{display:block}
+.mn div{padding:0 16px;font-size:13px;line-height:32px;opacity:.6}
+.mn button{display:flex;justify-content:flex-start;border-radius:0;width:100%;height:40px;padding:0 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mn button:active{background:rgba(128,128,128,.25)}
+.mn button span{width:22px}
+.mn button.on span:before{content:"\2713"}</style>
 </head>
 <body>
 <section>
@@ -30,7 +38,8 @@ a{color:inherit}
 <span class="tm" id="tm">0:00 / 0:00</span>
 <div class="bar" id="bar"><i></i><b id="fill"></b><u id="knob"></u></div>
 <button class="vo" id="vo" aria-label="음소거"><svg viewBox="0 0 24 24"><path id="vi" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg></button>
-<button id="mo" aria-label="내려받기"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+<button id="mo" aria-label="재생 속도"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+<div class="mn" id="mn"><div>재생 속도</div></div>
 </div>
 <p class="s"><a id="dl" href="wrong_way.mp3" download="wrong way.mp3">파일로 내려받기</a></p>
 </section>
@@ -46,7 +55,10 @@ a.addEventListener("pause",function(){ic.setAttribute("d",PLAY);});
 a.addEventListener("ended",function(){ic.setAttribute("d",PLAY);});
 document.getElementById("pl").addEventListener("click",function(){p.classList.remove("wait");if(a.paused)a.play();else a.pause();});
 document.getElementById("vo").addEventListener("click",function(){a.muted=!a.muted;vi.setAttribute("d",a.muted?MUTE:VOL);});
-document.getElementById("mo").addEventListener("click",function(){document.getElementById("dl").click();});
+var mn=document.getElementById("mn"),rates=[0.5,0.75,1,1.25,1.5,2];
+rates.forEach(function(r){var b=document.createElement("button");b.innerHTML="<span></span>"+(r==1?"보통":r+"x");if(r==1)b.className="on";b.addEventListener("click",function(e){e.stopPropagation();a.playbackRate=r;a.defaultPlaybackRate=r;[].forEach.call(mn.querySelectorAll("button"),function(x){x.className="";});b.className="on";mn.classList.remove("op");});mn.appendChild(b);});
+document.getElementById("mo").addEventListener("click",function(e){e.stopPropagation();mn.classList.toggle("op");});
+document.addEventListener("click",function(e){if(!mn.contains(e.target))mn.classList.remove("op");});
 function seek(e){var r=bar.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left,d=a.duration;if(!d)return;a.currentTime=Math.max(0,Math.min(1,x/r.width))*d;draw();}
 var drag=false;
 bar.addEventListener("pointerdown",function(e){drag=true;p.classList.add("on");seek(e);try{bar.setPointerCapture(e.pointerId);}catch(_){}});
